@@ -121,7 +121,13 @@ function say(t){var z=q('#say');if(z)z.textContent=t}var btn=q('#copy'),addr=q('
       a.style.setProperty("--lane-shift", (t * -40).toFixed(1) + "px");
     }
   };
-  window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(drift); }, { passive: true });
+  // never leave a card invisible: anything already reached on screen shows, even after a fast scroll
+  const reveal = () => { const H = window.innerHeight; for (const a of apps) if (!a.classList.contains("is-in") && a.getBoundingClientRect().top < H * 0.85) a.classList.add("is-in"); };
+  window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { drift(); reveal(); }); }, { passive: true });
+  reveal();
   drift();
 })();
 
+
+/* gianniris-scroll: Back returns to the exact spot you left (owner review, Nov 30) */
+(function(){try{var K="gs:"+location.pathname,nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};addEventListener("pagehide",function(){try{sessionStorage.setItem(K,String(scrollY))}catch(e){}});if(nav.type==="back_forward"){var y=+sessionStorage.getItem(K);if(y>0){if("scrollRestoration" in history)history.scrollRestoration="manual";var go=function(){scrollTo(0,y)};go();requestAnimationFrame(go);addEventListener("load",function(){go();setTimeout(go,250)})}}}catch(e){}})();
